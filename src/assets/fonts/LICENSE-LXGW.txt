@@ -1,0 +1,7 @@
+霞鹜文楷 Mono(LXGW WenKai Mono)
+来源:https://github.com/lxgw/LxgwWenKai(基于 Klee One 衍生)
+许可证:SIL Open Font License 1.1
+官方许可文本:https://github.com/lxgw/LxgwWenKai/blob/main/LICENSE
+
+内置资产:LXGWWenKaiMono-Regular.ttf
+用途:应用内置中文字体(水印可选字体「霞鹜文楷 Mono(内置)」)

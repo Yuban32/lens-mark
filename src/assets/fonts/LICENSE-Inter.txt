@@ -1,0 +1,9 @@
+Inter (variable font, InterVariable.woff2)
+Source: https://rsms.me/inter/  (repo: https://github.com/rsms/inter)
+License: SIL Open Font License 1.1
+Canonical license text: https://github.com/rsms/inter/blob/master/LICENSE.txt
+  (mirror: https://openfontlicense.org)
+
+Fetched: 2026-12-14.
+NOTE: 在对外分发本仓库/安装包之前,请用上面的 canonical URL
+补全 OFL 1.1 完整许可文本到本文件。

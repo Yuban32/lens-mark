@@ -1,0 +1,111 @@
+/*
+ * LensMark design tokens — 对应 design-system/lensmark/tokens.json(W3C DTCG 事实源)。
+ * 规则:整个 src/ 中唯二允许出现原始色值的文件(本文件与品牌水印模板配置)。
+ * 组件只允许引用 SEMANTIC 层;间距只取 --space-* 刻度。
+ */
+
+/* === PRIMITIVES(zinc 色阶)=== */
+:root {
+  --zinc-50: #fafafa;
+  --zinc-100: #f4f4f5;
+  --zinc-200: #e4e4e7;
+  --zinc-300: #d4d4d8;
+  --zinc-400: #a1a1aa;
+  --zinc-500: #71717a;
+  --zinc-600: #52525b;
+  --zinc-700: #3f3f46;
+  --zinc-800: #27272a;
+  --zinc-850: #1c1c1f;
+  --zinc-900: #18181b;
+  --zinc-925: #0c0c0c;
+  --zinc-950: #000000;
+  --red-500: #ef4444;
+  --sky-300: #94a3b8;
+}
+
+/* === SEMANTIC === */
+:root {
+  /* color */
+  --color-background: var(--zinc-950);
+  --color-card: var(--zinc-925);
+  --color-card-foreground: var(--zinc-50);
+  --color-primary: var(--zinc-900);
+  --color-on-primary: #ffffff;
+  --color-secondary: var(--zinc-800);
+  --color-on-secondary: #ffffff;
+  --color-accent: var(--zinc-50);
+  --color-on-accent: #0f172a;
+  --color-foreground: var(--zinc-50);
+  --color-muted: var(--zinc-900);
+  --color-muted-foreground: var(--sky-300);
+  --color-border: var(--zinc-700);
+  --color-border-subtle: var(--zinc-800);
+  --color-destructive: var(--red-500);
+  --color-on-destructive: #000000;
+  --color-ring: #ffffff;
+
+  /* font */
+  --font-heading: 'Inter', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-body: 'Inter', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-mono: 'Inter', ui-monospace, 'Cascadia Mono', monospace;
+
+  /* font size */
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-lg: 16px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+
+  /* line height */
+  --leading-tight: 1.3;
+  --leading-normal: 1.5;
+
+  /* space scale(4 的倍数,唯一间距来源) */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-3xl: 64px;
+
+  /* radius */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-full: 9999px;
+
+  /* shadow */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.6);
+
+  /* motion */
+  --dur-fast: 150ms;
+  --dur-med: 250ms;
+  --ease-standard: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* z-index */
+  --z-sticky: 10;
+  --z-modal: 100;
+  --z-toast: 200;
+
+  /* layout */
+  --panel-list-width: 280px;
+  --panel-settings-width: 320px;
+  --header-height: 48px;
+}
+
+/* === COMPONENT ALIASES === */
+:root {
+  --panel-bg: var(--color-card);
+  --panel-border: var(--color-border-subtle);
+  --control-bg: var(--color-primary);
+  --control-border: var(--color-border);
+  --preview-bg: var(--color-background);
+  --thumb-selected-ring: var(--color-accent);
+  --overlay-veil: rgba(0, 0, 0, 0.75);
+  --hover-veil: rgba(255, 255, 255, 0.15);
+}
