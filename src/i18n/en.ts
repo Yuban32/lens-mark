@@ -74,6 +74,7 @@ export const en: Dict = {
   'fonts.import': 'Import Fonts',
   'fonts.importFail': 'Font import failed',
   'fonts.empty': 'No custom fonts imported',
+  'fonts.locked': 'Official-style templates use fixed typography; per-row fonts are unavailable',
   'fonts.delete': 'Delete',
   'fonts.fontDefault': 'Default font',
   'fonts.row.brand': 'Brand mark',

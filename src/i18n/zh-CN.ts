@@ -72,6 +72,7 @@ export const zhCN = {
   'fonts.import': '导入字体',
   'fonts.importFail': '字体导入失败',
   'fonts.empty': '未导入自定义字体',
+  'fonts.locked': '仿官方模板使用固定版式字体,不可逐行自定义',
   'fonts.delete': '删除',
   'fonts.fontDefault': '默认字体',
   'fonts.row.brand': '品牌字标',

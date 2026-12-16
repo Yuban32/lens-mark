@@ -84,6 +84,8 @@ export function SettingsPanel({ settings, onChange, photo, fonts, onImportFont, 
 
   // 仅仿官方模板的位置由版式固定;其余模板的五档位置全部生效
   const positionLocked = settings.templateId.startsWith('official-')
+  // 仿官方模板的版式字体同为品牌复刻的一部分,逐行字体选择一并锁定
+  const fontsLocked = settings.templateId.startsWith('official-')
 
   const hasExif = photo !== null && photo.exif.model !== ''
 
@@ -281,12 +283,14 @@ export function SettingsPanel({ settings, onChange, photo, fonts, onImportFont, 
             </div>
           ))
         )}
+        {fontsLocked && <p className="hint">{t('fonts.locked')}</p>}
         {ROW_FONT_KEYS.map((kind) => (
           <div key={kind} className="field">
             <span className="field-label">{t(FONT_ROW_LABEL_KEY[kind])}</span>
             <select
               className="control"
               value={settings.fonts[kind]}
+              disabled={fontsLocked}
               onChange={(e) => setFont(kind, e.target.value)}
             >
               <option value="">{t('fonts.fontDefault')}</option>

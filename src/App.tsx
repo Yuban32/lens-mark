@@ -47,7 +47,7 @@ function AppShell() {
 
   // 用户字体加载;配置已在 useState 惰性初始化时恢复(避免默认值写回竞态)
   useEffect(() => {
-    void loadUserFonts().then(setUserFonts)
+    void loadUserFonts().then(() => setUserFonts(getUserFonts())).catch(() => undefined)
   }, [])
   useEffect(() => {
     saveSettings(settings)
