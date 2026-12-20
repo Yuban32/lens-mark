@@ -1,7 +1,7 @@
 {
   "name": "lens-mark",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "LensMark — 多品牌相片水印生成器",
   "author": "LensMark",
   "type": "module",
