@@ -21,7 +21,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec tsc && pnpm lint
       - run: pnpm exec vite build
-      - run: pnpm exec electron-builder --win
+      - run: pnpm exec electron-builder --win --publish never
       - uses: actions/upload-artifact@v4
         with:
           name: windows-packages
@@ -44,7 +44,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec tsc && pnpm lint
       - run: pnpm exec vite build
-      - run: pnpm exec electron-builder --mac
+      - run: pnpm exec electron-builder --mac --publish never
       - uses: actions/upload-artifact@v4
         with:
           name: macos-packages
@@ -65,7 +65,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec tsc && pnpm lint
       - run: pnpm exec vite build
-      - run: pnpm exec electron-builder --linux
+      - run: pnpm exec electron-builder --linux --publish never
       - uses: actions/upload-artifact@v4
         with:
           name: linux-packages
