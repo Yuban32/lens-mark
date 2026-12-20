@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { FileJson, RotateCcw, Save, Upload } from 'lucide-react'
 import { BRANDS, GENERIC_BRAND } from '../../core/brands'
-import { CARD_TEMPLATES, OFFICIAL_TEMPLATES } from '../../core/templates'
+import { CARD_TEMPLATES } from '../../core/templates'
 import type { FieldKey, RowFontKey, WatermarkSettings } from '../../core/settings'
 import { FIELD_KEYS, ROW_FONT_KEYS, fieldAutoValue, serializeConfig, importConfig } from '../../core/settings'
 import type { CardTheme, Position } from '../../core/templates/types'
@@ -26,11 +26,6 @@ const TEMPLATE_LABEL_KEY: Record<string, keyof Dict> = {
   card: 'template.card',
   strip: 'template.strip',
   stacked: 'template.stacked',
-  'official-sony': 'tpl.official.sony',
-  'official-canon': 'tpl.official.canon',
-  'official-fujifilm': 'tpl.official.fujifilm',
-  'official-hasselblad': 'tpl.official.hasselblad',
-  'official-leica': 'tpl.official.leica',
 }
 
 const THEME_LABEL_KEY: Record<CardTheme, keyof Dict> = {
@@ -82,11 +77,6 @@ export function SettingsPanel({ settings, onChange, photo, fonts, onImportFont, 
 
   const update = (patch: Partial<WatermarkSettings>) => onChange({ ...settings, ...patch })
 
-  // 仅仿官方模板的位置由版式固定;其余模板的五档位置全部生效
-  const positionLocked = settings.templateId.startsWith('official-')
-  // 仿官方模板的版式字体同为品牌复刻的一部分,逐行字体选择一并锁定
-  const fontsLocked = settings.templateId.startsWith('official-')
-
   const hasExif = photo !== null && photo.exif.model !== ''
 
   const overrideValue = (key: FieldKey): string => {
@@ -129,20 +119,6 @@ export function SettingsPanel({ settings, onChange, photo, fonts, onImportFont, 
         <p className="field-label">{t('group.card')}</p>
         <div className="option-grid cols-1">
           {CARD_TEMPLATES.map((tpl) => (
-            <button
-              key={tpl.id}
-              type="button"
-              className={settings.templateId === tpl.id ? 'option active' : 'option'}
-              aria-pressed={settings.templateId === tpl.id}
-              onClick={() => update({ templateId: tpl.id })}
-            >
-              {t(TEMPLATE_LABEL_KEY[tpl.id] ?? 'template.card')}
-            </button>
-          ))}
-        </div>
-        <p className="field-label">{t('group.official')}</p>
-        <div className="option-grid cols-1">
-          {OFFICIAL_TEMPLATES.map((tpl) => (
             <button
               key={tpl.id}
               type="button"
@@ -204,14 +180,12 @@ export function SettingsPanel({ settings, onChange, photo, fonts, onImportFont, 
                 type="button"
                 className={settings.position === p.value ? 'option active' : 'option'}
                 aria-pressed={settings.position === p.value}
-                disabled={positionLocked}
                 onClick={() => update({ position: p.value })}
               >
                 {t(p.key)}
               </button>
             ))}
           </div>
-          {positionLocked && <p className="hint">{t('position.lockedHint')}</p>}
         </div>
         <div className="field">
           <span className="field-label tnum">
@@ -283,14 +257,12 @@ export function SettingsPanel({ settings, onChange, photo, fonts, onImportFont, 
             </div>
           ))
         )}
-        {fontsLocked && <p className="hint">{t('fonts.locked')}</p>}
         {ROW_FONT_KEYS.map((kind) => (
           <div key={kind} className="field">
             <span className="field-label">{t(FONT_ROW_LABEL_KEY[kind])}</span>
             <select
               className="control"
               value={settings.fonts[kind]}
-              disabled={fontsLocked}
               onChange={(e) => setFont(kind, e.target.value)}
             >
               <option value="">{t('fonts.fontDefault')}</option>

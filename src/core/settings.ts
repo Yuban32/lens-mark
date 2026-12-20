@@ -9,6 +9,7 @@ import {
 } from './exif'
 import { formatModel } from './model-format'
 import type { PhotoItem } from './photo'
+import { TEMPLATES } from './templates'
 import type { Position, WatermarkParams } from './templates/types'
 
 /** 可覆盖/显隐的水印字段 */
@@ -179,7 +180,7 @@ export function sanitizeSettings(raw: unknown): WatermarkSettings {
   const brandId = isStr(d.brandId) && (d.brandId === GENERIC_BRAND.id || BRANDS.some((b) => b.id === d.brandId)) ? d.brandId : null
 
   return {
-    templateId: isStr(d.templateId) ? d.templateId : DEFAULT_SETTINGS.templateId,
+    templateId: isStr(d.templateId) && TEMPLATES.some((t) => t.id === d.templateId) ? d.templateId : DEFAULT_SETTINGS.templateId,
     brandId,
     cardTheme,
     position,
