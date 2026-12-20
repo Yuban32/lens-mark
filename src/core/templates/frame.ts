@@ -1,3 +1,4 @@
+import { barColumns, barContentH, drawBarContent } from './bar'
 import { fitText, font, joinNonEmpty, rowFamily, type TemplateDef, type TemplateFrameLayout, type WatermarkParams } from './types'
 import type { FieldKey, WatermarkSettings } from '../settings'
 
@@ -11,7 +12,7 @@ interface Row {
   color: 'text' | 'textSub'
 }
 
-interface FrameColors {
+export interface FrameColors {
   bg: string
   text: string
   textSub: string
@@ -32,15 +33,15 @@ const DARK_COLORS: FrameColors = {
   hairline: 'rgba(255, 255, 255, 0.10)',
 }
 
-function lumaOf(hex: string): number {
+export function lumaOf(hex: string): number {
   const r = parseInt(hex.slice(1, 3), 16)
   const g = parseInt(hex.slice(3, 5), 16)
   const b = parseInt(hex.slice(5, 7), 16)
   return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255
 }
 
-/** 相框配色:亮 / 暗 / 自适应(自适应底色由渲染管线采样得到) */
-function frameColors(theme: 'dark' | 'light' | 'adaptive', params: WatermarkParams): FrameColors {
+/** 相框配色:亮 / 暗 / 自适应(自适应底色由渲染管线采样得到);sign 模板共用 */
+export function frameColors(theme: 'dark' | 'light' | 'adaptive', params: WatermarkParams): FrameColors {
   if (theme === 'light') return LIGHT_COLORS
   if (theme === 'dark') return DARK_COLORS
   const bg = params.frameColor ?? '#101012'
@@ -65,13 +66,14 @@ function frameRows(params: WatermarkParams, show: Record<FieldKey, boolean>): Ro
   return rows
 }
 
-/** 相框几何:边框厚 pad;信息栏在底部(band=bottom)或顶部(top),栏内文字按位置后缀对齐 */
+/** 相框几何:边框厚 pad;信息栏在底部(band=bottom)或顶部(top);bar 布局为双模块署名信息条 */
 function metrics(imgW: number, imgH: number, settings: WatermarkSettings, params: WatermarkParams) {
   const base = Math.min(imgW, imgH)
   const unit = base * 0.02 * settings.scale
   const pad = base * 0.05 * settings.scale
   const rows = frameRows(params, settings.show)
-  const rowsH = rows.reduce((acc, r) => acc + unit * r.size * LH, 0)
+  const rowsH =
+    settings.infoLayout === 'bar' ? barContentH(unit).contentH : rows.reduce((acc, r) => acc + unit * r.size * LH, 0)
   const barPad = unit * 1.2
   const barH = Math.max(unit * 3.4, barPad * 2 + rowsH)
   const band = settings.position.startsWith('top') ? 'top' : 'bottom'
@@ -112,11 +114,8 @@ export const frameTemplate: TemplateDef = {
     }
   },
 
-  draw: ({ ctx, box, unit, params, show, theme, photoRect, textAlign, fonts }) => {
+  draw: ({ ctx, box, unit, params, show, theme, photoRect, textAlign, fonts, settings }) => {
     const colors = frameColors(theme, params)
-    const rows = frameRows(params, show)
-    const align = textAlign ?? 'left'
-    const x = align === 'left' ? box.x : align === 'center' ? box.x + box.width / 2 : box.x + box.width
 
     ctx.save()
     // 照片与相框之间的发丝线,亮色相框下给出轮廓
@@ -125,6 +124,27 @@ export const frameTemplate: TemplateDef = {
       ctx.lineWidth = Math.max(1, unit * 0.06)
       ctx.strokeRect(photoRect.x, photoRect.y, photoRect.width, photoRect.height)
     }
+
+    // 署名信息条布局:双模块 space-between
+    if (settings?.infoLayout === 'bar') {
+      drawBarContent(ctx, {
+        box,
+        unit,
+        cols: barColumns(params, show, settings.authorTemplate),
+        brand: params.brand,
+        logoStyle: settings.logoStyle,
+        colors,
+        light: lumaOf(colors.bg) >= 0.55,
+        fonts,
+      })
+      ctx.restore()
+      return
+    }
+
+    const rows = frameRows(params, show)
+    const align = textAlign ?? 'left'
+    const x = align === 'left' ? box.x : align === 'center' ? box.x + box.width / 2 : box.x + box.width
+
     ctx.textAlign = align
     ctx.textBaseline = 'top'
     let y = box.y

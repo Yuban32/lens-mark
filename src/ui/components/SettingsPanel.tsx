@@ -5,6 +5,7 @@ import { CARD_TEMPLATES } from '../../core/templates'
 import type { FieldKey, RowFontKey, WatermarkSettings } from '../../core/settings'
 import { FIELD_KEYS, ROW_FONT_KEYS, fieldAutoValue, serializeConfig, importConfig } from '../../core/settings'
 import type { CardTheme, Position } from '../../core/templates/types'
+import type { InfoLayout, LogoStyle } from '../../core/settings'
 import type { UserFont } from '../../core/fonts'
 import { BUILTIN_FONT } from '../../core/fonts'
 import { useI18n } from '../../i18n/context'
@@ -32,6 +33,16 @@ const THEME_LABEL_KEY: Record<CardTheme, keyof Dict> = {
   dark: 'cardTheme.dark',
   light: 'cardTheme.light',
   adaptive: 'cardTheme.adaptive',
+}
+
+const LOGO_STYLE_LABEL_KEY: Record<LogoStyle, keyof Dict> = {
+  color: 'logoStyle.color',
+  mono: 'logoStyle.mono',
+}
+
+const INFO_LAYOUT_LABEL_KEY: Record<InfoLayout, keyof Dict> = {
+  rows: 'infoLayout.rows',
+  bar: 'infoLayout.bar',
 }
 
 const POSITIONS: { value: Position; key: keyof Dict }[] = [
@@ -171,6 +182,52 @@ export function SettingsPanel({ settings, onChange, photo, fonts, onImportFont, 
             )}
           </div>
         </div>
+        <div className="field">
+          <span className="field-label">{t('settings.infoLayout')}</span>
+          <div className="option-grid">
+            {(['rows', 'bar'] as InfoLayout[]).map((layout) => (
+              <button
+                key={layout}
+                type="button"
+                className={settings.infoLayout === layout ? 'option active' : 'option'}
+                aria-pressed={settings.infoLayout === layout}
+                onClick={() => update({ infoLayout: layout })}
+              >
+                {t(INFO_LAYOUT_LABEL_KEY[layout])}
+              </button>
+            ))}
+          </div>
+        </div>
+        {settings.infoLayout === 'bar' && (
+          <>
+            <div className="field">
+              <span className="field-label">{t('settings.logoStyle')}</span>
+              <div className="option-grid">
+                {(['color', 'mono'] as LogoStyle[]).map((style) => (
+                  <button
+                    key={style}
+                    type="button"
+                    className={settings.logoStyle === style ? 'option active' : 'option'}
+                    aria-pressed={settings.logoStyle === style}
+                    onClick={() => update({ logoStyle: style })}
+                  >
+                    {t(LOGO_STYLE_LABEL_KEY[style])}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="field">
+              <span className="field-label">{t('settings.authorTemplate')}</span>
+              <input
+                type="text"
+                className="control"
+                value={settings.authorTemplate}
+                placeholder={t('authorTemplate.placeholder')}
+                onChange={(e) => update({ authorTemplate: e.target.value })}
+              />
+            </div>
+          </>
+        )}
         <div className="field">
           <span className="field-label">{t('settings.position')}</span>
           <div className="option-grid cols-3">

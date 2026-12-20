@@ -94,6 +94,7 @@ export async function renderWatermark(
       theme: settings.cardTheme,
       textAlign,
       fonts: settings.fonts,
+      settings,
     })
     ctx.restore()
     return canvas

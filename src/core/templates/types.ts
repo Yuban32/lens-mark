@@ -17,6 +17,8 @@ export interface WatermarkParams {
   date: string
   note: string
   author: string
+  /** 原始拍摄时间(署名信息条的完整时间戳用;格式化字符串见 date) */
+  dateOriginal?: Date | null
   /** 相框自适应底色(render 管线采样计算,仅 cardTheme=adaptive 时存在) */
   frameColor?: string
 }
@@ -58,6 +60,8 @@ export interface TemplateContext {
   textAlign?: 'left' | 'center' | 'right'
   /** 逐参数字体(行 kind → 字体族,'' = 默认栈) */
   fonts?: Partial<Record<RowFontKey, string>>
+  /** 完整设置(模板自有开关,如 sign 的 logoStyle) */
+  settings?: WatermarkSettings
 }
 
 export interface TemplateDef {

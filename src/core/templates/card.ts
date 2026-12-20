@@ -1,3 +1,4 @@
+import { barColumns, barContentH, drawBarContent } from './bar'
 import { font, fitText, joinNonEmpty, placeBox, rowFamily, roundRect, themeColors, type TemplateDef, type RowFontKey, type WatermarkParams } from './types'
 import type { FieldKey } from '../settings'
 
@@ -38,6 +39,14 @@ export const cardTemplate: TemplateDef = {
     const pad = unit * 1.1
     const gap = unit * 1.2
 
+    // 署名信息条布局:整幅宽条(双模块 space-between)
+    if (settings.infoLayout === 'bar') {
+      const width = Math.min(imgW - margin * 2, imgW * 0.96)
+      const height = unit * 1.1 * 2 + barContentH(unit).contentH
+      const { x, y } = placeBox(settings.position, imgW, imgH, width, height, margin)
+      return { box: { x, y, width, height }, unit }
+    }
+
     const rows = cardRows(params, settings.show)
 
     ctx.font = font(unit * 1.02, 700)
@@ -57,16 +66,36 @@ export const cardTemplate: TemplateDef = {
     return { box: { x, y, width, height }, unit }
   },
 
-  draw: ({ ctx, box, unit, params, show, theme, fonts }) => {
+  draw: ({ ctx, box, unit, params, show, theme, fonts, settings }) => {
     const colors = themeColors(theme)
     const pad = unit * 1.1
     const gap = unit * 1.2
-    const rows = cardRows(params, show)
 
     ctx.save()
     roundRect(ctx, box.x, box.y, box.width, box.height, unit * 0.75)
     ctx.fillStyle = colors.bg
     ctx.fill()
+
+    // 署名信息条布局:双模块 space-between
+    if (settings?.infoLayout === 'bar') {
+      drawBarContent(
+        ctx,
+        {
+          box: { x: box.x + pad, y: box.y + pad, width: box.width - pad * 2, height: box.height - pad * 2 },
+          unit,
+          cols: barColumns(params, show, settings.authorTemplate),
+          brand: params.brand,
+          logoStyle: settings.logoStyle,
+          colors: { text: colors.text, textSub: colors.textSub, hairline: colors.divider },
+          light: theme === 'light',
+          fonts,
+        },
+      )
+      ctx.restore()
+      return
+    }
+
+    const rows = cardRows(params, show)
 
     // 品牌块(垂直居中)
     ctx.font = font(unit * 1.02, 700, rowFamily(fonts, 'brand'))

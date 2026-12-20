@@ -1,3 +1,4 @@
+import { barColumns, barContentH, drawBarContent } from './bar'
 import { fitText, font, joinNonEmpty, roundRect, rowFamily, type TemplateDef, type RowFontKey, type WatermarkParams } from './types'
 import type { FieldKey, WatermarkSettings } from '../settings'
 
@@ -40,7 +41,8 @@ function metrics(
   const gap = base * 0.03 * settings.scale
   const bottomPad = base * 0.045 * settings.scale
   const rows = backdropRows(params, settings.show)
-  const rowsH = rows.reduce((acc, r) => acc + unit * r.size * LH, 0)
+  const rowsH =
+    settings.infoLayout === 'bar' ? barContentH(unit).contentH : rows.reduce((acc, r) => acc + unit * r.size * LH, 0)
   const radius = base * 0.012 * settings.scale
   const band = settings.position.startsWith('top') ? 'top' : 'bottom'
   return { base, unit, margin, gap, bottomPad, rows, rowsH, radius, band }
@@ -111,14 +113,41 @@ export const backdropTemplate: TemplateDef = {
     const canvasW = imgW + margin * 2
     const maxTextW = canvasW - margin * 2
     const textY = band === 'top' ? margin : margin + imgH + gap
+    // bar 布局按左上角定位(space-between);rows 布局的 x 存中点(draw 按 textAlign 换算锚点)
     return {
-      // x 存放中点(draw 按 textAlign 换算锚点);width 为可用宽度(截断用)
-      box: { x: canvasW / 2, y: textY, width: maxTextW, height: rowsH },
+      box:
+        settings.infoLayout === 'bar'
+          ? { x: margin, y: textY, width: maxTextW, height: rowsH }
+          : { x: canvasW / 2, y: textY, width: maxTextW, height: rowsH },
       unit,
     }
   },
 
-  draw: ({ ctx, box, unit, params, show, textAlign, fonts }) => {
+  draw: ({ ctx, box, unit, params, show, textAlign, fonts, settings }) => {
+    // 署名信息条布局:双模块 space-between,直接绘于虚化背景上,深浅按背景亮度
+    if (settings?.infoLayout === 'bar') {
+      const darkText = isBrightBackdrop(ctx, box)
+      const textColor = darkText ? '#1A1A1E' : '#FAFAFA'
+      const textSub = darkText ? 'rgba(26, 26, 30, 0.78)' : 'rgba(250, 250, 250, 0.85)'
+      ctx.save()
+      if (!darkText) {
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.45)'
+        ctx.shadowBlur = unit * 0.5
+      }
+      drawBarContent(ctx, {
+        box,
+        unit,
+        cols: barColumns(params, show, settings.authorTemplate),
+        brand: params.brand,
+        logoStyle: settings.logoStyle,
+        colors: { text: textColor, textSub, hairline: darkText ? 'rgba(0, 0, 0, 0.14)' : 'rgba(255, 255, 255, 0.3)' },
+        light: darkText,
+        fonts,
+      })
+      ctx.restore()
+      return
+    }
+
     const rows = backdropRows(params, show)
     const align = textAlign ?? 'center'
     const darkText = isBrightBackdrop(ctx, box)

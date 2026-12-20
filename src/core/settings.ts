@@ -29,12 +29,20 @@ export const FIELD_KEYS: FieldKey[] = [
 
 export type CardTheme = 'dark' | 'light' | 'adaptive'
 
+/** 信息布局:rows = 经典堆叠行(各模板默认),bar = 署名信息条(双模块,所有模板可用) */
+export type InfoLayout = 'rows' | 'bar'
+
+/** 品牌 logo 风格(署名信息条):mono = 单色随文字色,color = 官方近似色 */
+export type LogoStyle = 'mono' | 'color'
+
 /** 逐参数字体作用的行(brand = 卡片类品牌字标;meta = 日期/备注行) */
 export type RowFontKey = 'brand' | 'model' | 'lens' | 'params' | 'meta' | 'author'
 export const ROW_FONT_KEYS: RowFontKey[] = ['brand', 'model', 'lens', 'params', 'meta', 'author']
 
 const POSITION_VALUES: Position[] = ['bottom-left', 'bottom-right', 'bottom-center', 'top-left', 'top-right']
 const CARD_THEME_VALUES: CardTheme[] = ['dark', 'light', 'adaptive']
+const LOGO_STYLE_VALUES: LogoStyle[] = ['mono', 'color']
+const INFO_LAYOUT_VALUES: InfoLayout[] = ['rows', 'bar']
 
 /** 全局水印设置(作用于所有照片) */
 export interface WatermarkSettings {
@@ -42,6 +50,12 @@ export interface WatermarkSettings {
   /** 品牌来源:null = 按 EXIF 自动识别 */
   brandId: string | null
   cardTheme: CardTheme
+  /** 信息布局(所有模板):rows = 经典堆叠行,bar = 署名信息条 */
+  infoLayout: InfoLayout
+  /** 品牌 logo 风格(署名信息条用) */
+  logoStyle: LogoStyle
+  /** 作者显示模板(署名信息条作者行),{author} 占位符 */
+  authorTemplate: string
   position: Position
   /** 水印整体缩放,1 为基准 */
   scale: number
@@ -82,6 +96,9 @@ export const DEFAULT_SETTINGS: WatermarkSettings = {
   templateId: 'card',
   brandId: null,
   cardTheme: 'dark',
+  infoLayout: 'rows',
+  logoStyle: 'color',
+  authorTemplate: '@{author}',
   position: 'bottom-left',
   scale: 1,
   opacity: 1,
@@ -142,6 +159,7 @@ export function buildParams(photo: PhotoItem, settings: WatermarkSettings): Wate
     date: value('date'),
     note: value('note'),
     author: value('author'),
+    dateOriginal: photo.exif.dateOriginal,
   }
 }
 
@@ -175,6 +193,9 @@ export function sanitizeSettings(raw: unknown): WatermarkSettings {
 
   const position = POSITION_VALUES.includes(d.position as Position) ? (d.position as Position) : DEFAULT_SETTINGS.position
   const cardTheme = CARD_THEME_VALUES.includes(d.cardTheme as CardTheme) ? (d.cardTheme as CardTheme) : DEFAULT_SETTINGS.cardTheme
+  const logoStyle = LOGO_STYLE_VALUES.includes(d.logoStyle as LogoStyle) ? (d.logoStyle as LogoStyle) : DEFAULT_SETTINGS.logoStyle
+  const infoLayout = INFO_LAYOUT_VALUES.includes(d.infoLayout as InfoLayout) ? (d.infoLayout as InfoLayout) : DEFAULT_SETTINGS.infoLayout
+  const authorTemplate = isStr(d.authorTemplate) ? d.authorTemplate.replace(/[\r\n]+/g, ' ').slice(0, 60) : DEFAULT_SETTINGS.authorTemplate
   const scale = typeof d.scale === 'number' ? Math.min(1.5, Math.max(0.5, d.scale)) : DEFAULT_SETTINGS.scale
   const opacity = typeof d.opacity === 'number' ? Math.min(1, Math.max(0.2, d.opacity)) : DEFAULT_SETTINGS.opacity
   const brandId = isStr(d.brandId) && (d.brandId === GENERIC_BRAND.id || BRANDS.some((b) => b.id === d.brandId)) ? d.brandId : null
@@ -183,6 +204,9 @@ export function sanitizeSettings(raw: unknown): WatermarkSettings {
     templateId: isStr(d.templateId) && TEMPLATES.some((t) => t.id === d.templateId) ? d.templateId : DEFAULT_SETTINGS.templateId,
     brandId,
     cardTheme,
+    infoLayout,
+    logoStyle,
+    authorTemplate,
     position,
     scale,
     opacity,

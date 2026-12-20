@@ -1,3 +1,4 @@
+import { barColumns, barContentH, drawBarContent } from './bar'
 import { fitText, font, joinNonEmpty, placeBox, rowFamily, type TemplateDef, type RowFontKey } from './types'
 
 const LH = 1.35
@@ -17,6 +18,14 @@ export const stackedTemplate: TemplateDef = {
     const base = Math.min(imgW, imgH)
     const unit = base * 0.02 * settings.scale
     const margin = base * 0.035 * settings.scale
+
+    // 署名信息条布局:全宽双模块 + 白字投影
+    if (settings.infoLayout === 'bar') {
+      const width = imgW - margin * 2
+      const height = barContentH(unit).contentH
+      const { x, y } = placeBox(settings.position, imgW, imgH, width, height, margin)
+      return { box: { x, y, width, height }, unit }
+    }
 
     const rows: Row[] = []
     if (params.brand.logoText) rows.push({ kind: 'brand', text: params.brand.logoText, size: 0.85, weight: 700, color: params.brand.accent })
@@ -46,7 +55,26 @@ export const stackedTemplate: TemplateDef = {
     return { box: { x, y, width, height }, unit }
   },
 
-  draw: ({ ctx, box, unit, params, show, fonts }) => {
+  draw: ({ ctx, box, unit, params, show, fonts, settings }) => {
+    // 署名信息条布局:双模块 space-between,白字投影(无底)
+    if (settings?.infoLayout === 'bar') {
+      ctx.save()
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.55)'
+      ctx.shadowBlur = unit * 0.4
+      drawBarContent(ctx, {
+        box,
+        unit,
+        cols: barColumns(params, show, settings.authorTemplate),
+        brand: params.brand,
+        logoStyle: settings.logoStyle,
+        colors: { text: '#FFFFFF', textSub: 'rgba(255, 255, 255, 0.85)', hairline: 'rgba(255, 255, 255, 0.35)' },
+        light: false,
+        fonts,
+      })
+      ctx.restore()
+      return
+    }
+
     const rows: Row[] = []
     if (params.brand.logoText) rows.push({ kind: 'brand', text: params.brand.logoText, size: 0.85, weight: 700, color: params.brand.accent })
     if (show.model && params.model) rows.push({ kind: 'model', text: params.model, size: 2.3, weight: 700, color: '#FFFFFF' })

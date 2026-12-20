@@ -1,3 +1,4 @@
+import { barColumns, barContentH, drawBarContent } from './bar'
 import { font, fitText, joinNonEmpty, placeBox, roundRect, themeColors, rowFamily, type TemplateDef, type RowFontKey, type WatermarkParams } from './types'
 import type { FieldKey } from '../settings'
 
@@ -37,6 +38,14 @@ export const stripTemplate: TemplateDef = {
     const fontSize = unit * 0.9
     const padX = unit * 1.3
 
+    // 署名信息条布局:宽胶囊双模块
+    if (settings.infoLayout === 'bar') {
+      const width = Math.min(imgW - margin * 2, imgW * 0.96)
+      const height = unit * 0.9 + barContentH(unit).contentH
+      const { x, y } = placeBox(settings.position, imgW, imgH, width, height, margin)
+      return { box: { x, y, width, height }, unit }
+    }
+
     ctx.font = font(fontSize, 700)
     let width = 0
     for (const seg of buildSegments(params, settings.show)) {
@@ -51,7 +60,7 @@ export const stripTemplate: TemplateDef = {
     return { box: { x, y, width, height }, unit }
   },
 
-  draw: ({ ctx, box, unit, params, show, theme, fonts }) => {
+  draw: ({ ctx, box, unit, params, show, theme, fonts, settings }) => {
     const colors = themeColors(theme)
     const fontSize = unit * 0.9
     const padX = unit * 1.3
@@ -60,6 +69,22 @@ export const stripTemplate: TemplateDef = {
     roundRect(ctx, box.x, box.y, box.width, box.height, box.height / 2)
     ctx.fillStyle = colors.bg
     ctx.fill()
+
+    // 署名信息条布局:双模块 space-between(胶囊内)
+    if (settings?.infoLayout === 'bar') {
+      drawBarContent(ctx, {
+        box: { x: box.x + padX, y: box.y + unit * 0.45, width: box.width - padX * 2, height: box.height - unit * 0.9 },
+        unit,
+        cols: barColumns(params, show, settings.authorTemplate),
+        brand: params.brand,
+        logoStyle: settings.logoStyle,
+        colors: { text: colors.text, textSub: colors.textSub, hairline: colors.divider },
+        light: theme === 'light',
+        fonts,
+      })
+      ctx.restore()
+      return
+    }
 
     ctx.textBaseline = 'middle'
     const midY = box.y + box.height / 2
