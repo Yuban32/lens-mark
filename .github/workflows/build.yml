@@ -26,8 +26,8 @@ jobs:
         with:
           name: windows-packages
           path: |
-            release/**/*.exe
-            release/**/*.msi
+            release/**/LensMark-*.exe
+            release/**/LensMark-*.msi
           if-no-files-found: error
 
   build-mac:
@@ -48,7 +48,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: macos-packages
-          path: release/**/*.dmg
+          path: release/**/LensMark-*.dmg
           if-no-files-found: error
 
   build-linux:
@@ -69,7 +69,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: linux-packages
-          path: release/**/*.AppImage
+          path: release/**/LensMark-*.AppImage
           if-no-files-found: error
 
   release:
